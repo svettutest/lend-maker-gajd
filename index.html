@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ленд-мейкер: гайд</title>
+<meta name="description" content="Пошагово: как позвать агента Ленд-мейкер и собрать первый сайт, даже если вы первый раз видите Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Дизайн-система «Система AI-агентов», светлый вариант (блоки aiagentsystem.site: каталог, вопросы, конструктор) */
+:root {
+  --bg: #eef1f4;
+  --paper: #e9edf0;
+  --cream: #f4efe7;
+  --card: rgba(255,255,255,0.72);
+  --card-solid: #fbfaf7;
+  --line: rgba(21,16,12,0.09);
+  --line-2: rgba(21,16,12,0.16);
+  --ink: #15100c;
+  --ink-2: #0b0c0e;
+  --text: #15100c;
+  --text-mid: rgba(21,16,12,0.68);
+  --text-dim: rgba(21,16,12,0.46);
+  --text-faint: rgba(21,16,12,0.26);
+  --gold: #fdd506;
+  --gold-deep: #e6be00;
+  --gold-rgb: 253,213,6;
+  --cool: #c2ccd2;
+  --cool-rgb: 194,204,210;
+  --red: #f0432e;
+  --red-rgb: 240,67,46;
+  --shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 10px 30px rgba(21,16,12,0.06);
+  --sidebar-w: 280px;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(760px 520px at 82% -6%, rgba(var(--gold-rgb),0.16), transparent 70%),
+    radial-gradient(820px 620px at 100% 100%, rgba(var(--cool-rgb),0.55), transparent 70%),
+    radial-gradient(640px 520px at 18% 70%, rgba(255,255,255,0.7), transparent 70%);
+}
+a { color: var(--ink); text-decoration-color: var(--gold-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; color: inherit; }
+.hl { padding: 0 .16em; border-radius: 6px; background: var(--gold); color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* каркас */
+.layout { position: relative; z-index: 1; min-height: 100vh; }
+.main { margin-left: var(--sidebar-w); padding: 48px 56px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; }
+
+/* меню слева */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); z-index: 200;
+  background: rgba(246,247,249,0.78); border-right: 1px solid var(--line);
+  backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%);
+  display: flex; flex-direction: column; padding: 20px 12px; overflow-y: auto;
+}
+.sidebar-brand { padding: 0 8px 20px; border-bottom: 1px solid var(--line); }
+.topnav { display: inline-flex; align-items: center; padding: 3px; border-radius: 12px; background: var(--ink-2); box-shadow: 0 8px 20px rgba(21,16,12,0.18); font-size: 12px; font-weight: 700; white-space: nowrap; text-decoration: none; color: var(--cream); }
+.topnav-on { padding: 6px 11px; border-radius: 9px; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.topnav-beam { width: 2px; height: 18px; margin: 0 8px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 10px rgba(var(--gold-rgb),0.7); }
+.topnav-off { padding: 6px 11px 6px 0; color: rgba(244,239,231,0.5); }
+.sidebar-sub { margin-top: 16px; font-size: 12.5px; color: var(--text-mid); }
+.sidebar-progress { margin-top: 12px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.sidebar-progress-bar { height: 100%; background: linear-gradient(90deg, var(--cool), var(--gold-deep)); transition: width .3s ease; }
+.sidebar-nav { padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.nav-back { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 500; color: var(--text-mid); text-decoration: none; }
+.nav-back:hover { background: rgba(255,255,255,0.7); color: var(--text); }
+.nav-group { margin: 14px 12px 4px; font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-dim); }
+.nav-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 500; line-height: 1.3; color: var(--text-mid); background: none; border: 1px solid transparent; cursor: pointer; transition: background .2s, color .2s; }
+.nav-item:hover { background: rgba(255,255,255,0.7); color: var(--text); }
+.nav-item.active { background: var(--ink-2); color: var(--cream); box-shadow: 0 8px 20px rgba(21,16,12,0.16); }
+.nav-num { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 500 10px var(--mono); color: var(--text-dim); background: rgba(255,255,255,0.8); border: 1px solid var(--line-2); }
+.nav-item.seen .nav-num { color: var(--ink); border-color: var(--gold-deep); }
+.nav-item.active .nav-num { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 600; }
+.sidebar-foot { margin-top: auto; padding: 20px 8px 0; font: 500 10.5px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); }
+.menu-btn { display: none; position: fixed; top: 14px; left: 16px; z-index: 210; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; background: var(--ink-2); color: var(--cream); border: 0; box-shadow: 0 8px 20px rgba(21,16,12,0.2); font: 600 13px var(--sans); cursor: pointer; }
+.menu-btn span { display: block; width: 14px; height: 1.5px; background: currentColor; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; }
+.menu-btn b { font: 500 11px var(--mono); color: var(--gold); letter-spacing: .08em; }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(21,16,12,0.35); z-index: 190; backdrop-filter: blur(4px); }
+
+/* карточки */
+.glass { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+/* шапка (первый шаг) */
+.hero { padding: 12px 0 32px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); }
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(var(--gold-rgb),0.25); }
+.hero-title { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6.6vw, 72px); line-height: 1.02; letter-spacing: -0.03em; margin: 16px 0 0; color: var(--ink); }
+.hero-sub { display: block; margin-top: 12px; font-size: clamp(20px, 2.6vw, 28px); line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; color: var(--text-mid); }
+.hero-lead { margin-top: 20px; max-width: 620px; font-size: 16px; color: var(--text-mid); }
+.hero-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+.fact { padding: 16px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.fact-k { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+.fact-v { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+/* полоса шагов */
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 999px; margin-bottom: 20px; }
+.arrow { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink-2); color: var(--cream); font-size: 16px; cursor: pointer; display: grid; place-items: center; transition: transform .2s; }
+.arrow:hover { transform: translateY(-1px); }
+.arrow:disabled { opacity: .2; cursor: default; transform: none; }
+.track { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.track button { flex: 1; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; }
+.track button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%); border-radius: 3px; background: var(--line-2); transition: background .3s; }
+.track button.seen::before { background: rgba(21,16,12,0.45); }
+.track button.on::before { background: var(--gold); height: 6px; box-shadow: 0 0 0 1px var(--gold-deep); }
+.count { flex: none; font: 500 12px var(--mono); letter-spacing: .08em; color: var(--text-mid); padding-right: 10px; }
+.count b { color: var(--ink); font-weight: 600; }
+
+/* карточка шага */
+.step { padding: 32px; display: grid; gap: 20px; animation: in .45s cubic-bezier(.22,.61,.36,1); }
+@keyframes in { from { opacity: 0; transform: translateY(14px); } }
+.step > * { animation: in .5s cubic-bezier(.22,.61,.36,1) backwards; }
+.step > *:nth-child(2) { animation-delay: .05s; } .step > *:nth-child(3) { animation-delay: .1s; } .step > *:nth-child(4) { animation-delay: .15s; }
+.step > *:nth-child(5) { animation-delay: .2s; } .step > *:nth-child(n+6) { animation-delay: .25s; }
+.step h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw, 40px); line-height: 1.08; letter-spacing: -0.03em; margin-top: -8px; color: var(--ink); }
+.lead { max-width: 640px; font-size: 16px; color: var(--text-mid); }
+.step p { max-width: 66ch; color: var(--text-mid); font-size: 15px; line-height: 1.7; }
+.step h4 { margin-top: 4px; font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+
+/* действия по порядку */
+.do { list-style: none; display: grid; gap: 10px; counter-reset: d; }
+.do li { counter-increment: d; position: relative; padding: 16px 18px 16px 62px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); font-weight: 600; font-size: 15px; line-height: 1.5; }
+.do li::before { content: counter(d, decimal-leading-zero); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 10.5px var(--mono); background: var(--gold); color: var(--ink); }
+.do li small { display: block; margin-top: 4px; font-weight: 400; font-size: 14px; line-height: 1.6; color: var(--text-mid); }
+code { font: 500 .86em var(--mono); background: rgba(21,16,12,0.06); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; word-break: break-word; }
+
+/* сообщение агенту */
+.say { padding: 18px; border-radius: 18px; background: var(--ink-2); display: grid; gap: 12px; box-shadow: 0 14px 34px rgba(21,16,12,0.18); }
+.say .who { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(244,239,231,0.5); }
+.bubble { justify-self: end; max-width: 100%; padding: 14px 16px; border-radius: 14px; background: rgba(var(--gold-rgb),0.12); border: 1px solid rgba(var(--gold-rgb),0.3); color: var(--cream); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; min-height: 1.6em; }
+.caret { display: inline-block; width: 2px; height: 1.1em; background: var(--gold); vertical-align: -3px; margin-left: 2px; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.copy { justify-self: end; display: inline-flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 999px; border: 0; background: var(--cream); color: var(--ink); font: 700 13px var(--sans); cursor: pointer; transition: transform .2s; }
+.copy:hover { transform: translateY(-1px); }
+.copy i { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; font-style: normal; font-size: 13px; }
+
+/* подсказки */
+.tip, .warn, .why { padding: 16px 18px; border-radius: 16px; font-size: 14.5px; line-height: 1.65; color: var(--text-mid); }
+.tip b, .warn b, .why b { display: block; margin-bottom: 6px; font: 600 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.tip { background: rgba(var(--cool-rgb),0.35); border: 1px solid rgba(var(--cool-rgb),0.9); }
+.warn { background: rgba(var(--red-rgb),0.07); border: 1px solid rgba(var(--red-rgb),0.28); } .warn b { color: #c22e1b; }
+.why { background: rgba(var(--gold-rgb),0.16); border: 1px solid rgba(var(--gold-rgb),0.55); }
+
+/* снимки */
+.shot { display: grid; gap: 10px; }
+.frame { position: relative; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(21,16,12,0.12); }
+.frame.narrow { max-width: 360px; justify-self: center; width: 100%; }
+.frame .box { position: absolute; border: 3px solid var(--gold); border-radius: 12px; pointer-events: none; animation: glow 1.8s infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(var(--gold-rgb),0.3); } }
+.cap { text-align: center; font-size: 12.5px; color: var(--text-dim); }
+
+/* примеры с Pinterest */
+.pins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pins figure { position: relative; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 12px 28px rgba(21,16,12,0.1); aspect-ratio: 3 / 4; }
+.pins img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pins figcaption { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(11,12,14,0.82); color: var(--cream); font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.pins.three figure { aspect-ratio: 4 / 5; }
+.pins figcaption { white-space: nowrap; }
+@media (max-width: 560px) { .pins { grid-template-columns: 1fr 1fr; gap: 10px; } .pins.three { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pins.three figcaption { display: none; } .pins figcaption { font-size: 9px; left: 6px; bottom: 6px; } }
+
+/* сетки и карточки */
+.grid2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.grid4 { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); }
+.need { padding: 20px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.need .t { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 700 17px/1.3 var(--display); letter-spacing: -0.02em; }
+.need .tag { flex: none; padding: 4px 9px; border-radius: 999px; font: 600 9.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; background: var(--gold); color: var(--ink); }
+.need .tag.opt { background: none; color: var(--text-dim); border: 1px solid var(--line-2); }
+.need p { font-size: 14px; }
+.you { padding: 16px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.you .k { justify-self: start; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 10px var(--mono); background: var(--gold); color: var(--ink); }
+.you strong { font: 700 15px/1.3 var(--display); letter-spacing: -0.01em; }
+.you span { font-size: 13px; line-height: 1.5; color: var(--text-mid); }
+.path { display: flex; gap: 16px; align-items: flex-start; margin-top: 8px; }
+.path .big { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 700 22px var(--display); color: var(--cream); background: var(--ink-2); }
+.path strong { display: block; font: 700 18px/1.3 var(--display); letter-spacing: -0.02em; }
+.path p { margin-top: 4px; }
+
+/* схема окна Claude (само приложение тёмное) */
+.win { border-radius: 16px; overflow: hidden; background: #141519; border: 1px solid var(--line-2); font-size: 12px; color: #cfcfd6; box-shadow: 0 18px 40px rgba(21,16,12,0.18); }
+.win .top { display: flex; gap: 6px; align-items: center; padding: 10px 12px; background: #1c1d22; }
+.win .top i { width: 10px; height: 10px; border-radius: 50%; background: #45464f; }
+.win .tabs { display: flex; gap: 4px; margin-left: 12px; }
+.win .tabs b { padding: 4px 10px; border-radius: 8px; background: #26272d; font-weight: 600; }
+.win .tabs b.hl { background: var(--gold); color: var(--ink); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(var(--gold-rgb),0.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(var(--gold-rgb),0); } }
+.win .body { display: grid; grid-template-columns: 22% 1fr 34%; min-height: 230px; }
+.win .side { background: #18191d; padding: 10px; display: grid; gap: 6px; align-content: start; }
+.win .side span { height: 9px; border-radius: 5px; background: #2a2b31; }
+.win .chat { padding: 12px; display: grid; gap: 8px; align-content: end; }
+.win .msg { justify-self: end; background: #2a2b31; border-radius: 10px; padding: 6px 9px; max-width: 90%; }
+.win .msg.a { justify-self: start; background: none; padding: 0; color: #9d9da8; }
+.win .input { border: 1px solid #33343b; border-radius: 10px; padding: 8px; display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.win .folder { background: #26272d; border-radius: 6px; padding: 3px 7px; }
+.win .folder.hl { background: var(--gold); color: var(--ink); font-weight: 600; animation: pulse 1.6s infinite; }
+.win .right { background: var(--bg); padding: 8px; display: grid; gap: 6px; align-content: start; border-left: 1px solid #26272d; }
+.win .right .h { border-radius: 8px; height: 46px; padding: 7px; background: var(--ink-2); font: 700 11px/1.2 var(--display); color: var(--cream); }
+.win .right .d { height: 5px; border-radius: 3px; width: 70%; background: var(--gold); }
+.win .right .c { border-radius: 8px; height: 60px; background: #fff; border: 1px solid var(--line); }
+.win.hl-right .right { box-shadow: inset 0 0 0 3px var(--gold); animation: pulsein 1.6s infinite; }
+@keyframes pulsein { 50% { box-shadow: inset 0 0 0 6px rgba(var(--gold-rgb),0.45); } }
+
+/* терминал */
+.term { border-radius: 16px; overflow: hidden; background: #0b0c0e; border: 1px solid var(--line-2); box-shadow: 0 14px 34px rgba(21,16,12,0.16); }
+.term .top { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: #1c1d22; color: rgba(244,239,231,0.45); font: 500 11px var(--mono); letter-spacing: .08em; }
+.term .top i { width: 10px; height: 10px; border-radius: 50%; background: #45464f; }
+.term .top span { margin-left: 8px; }
+.term pre { padding: 14px 16px; min-height: 150px; color: #e8e3c4; font: 13px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; }
+
+/* частые вопросы, как на aiagentsystem.site */
+.faq { display: grid; gap: 10px; }
+.faq details { border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s; }
+.faq details[open] { border-color: rgba(var(--gold-rgb),0.7); box-shadow: 0 10px 30px rgba(var(--gold-rgb),0.12); }
+.faq summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 14px; font: 700 15.5px/1.35 var(--display); letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); font: 400 17px/1 var(--sans); transition: transform .2s, background .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); background: var(--gold); border-color: var(--gold); }
+.faq details p { padding: 0 18px 16px; font-size: 14.5px; }
+
+/* кнопки внизу */
+.nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
+.nav > :only-child { margin-left: auto; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-radius: 999px; border: 0; background: var(--ink-2); color: var(--cream); font: 700 14px var(--sans); text-align: left; cursor: pointer; transition: transform .2s, box-shadow .2s; margin-top: 16px; box-shadow: 0 10px 24px rgba(21,16,12,0.16); }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(21,16,12,0.22); }
+.btn i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-style: normal; font-size: 15px; }
+.btn-ghost { background: rgba(255,255,255,0.6); color: var(--ink); border: 1px solid var(--line-2); padding: 12px 20px; box-shadow: none; }
+.btn-ghost:hover { background: #fff; box-shadow: none; }
+
+.foot { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-dim); }
+
+/* адаптив */
+@media (max-width: 1100px) { .main { padding: 40px 32px 56px; } }
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform .25s ease; box-shadow: 22px 0 56px rgba(21,16,12,0.18); background: rgba(246,247,249,0.97); }
+  .sidebar.open { transform: none; }
+  .sidebar-overlay.open { display: block; }
+  .menu-btn { display: inline-flex; }
+  .main { margin-left: 0; padding: 72px 16px 48px; }
+  .hero-facts, .grid2 { grid-template-columns: 1fr; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .step { padding: 22px 18px; }
+  .bar { gap: 8px; }
+  .arrow { width: 34px; height: 34px; }
+  .win .body { grid-template-columns: 0 1fr 38%; } .win .side { padding: 0; overflow: hidden; }
+  .nav { flex-direction: column-reverse; align-items: stretch; }
+  .nav .btn { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<style id="tema-4">
+/* 18.11 её правка: гайды в том же стиле, что страница AI-Маркетолога 4.0, только светлая тема.
+   Druk Text Wide капсом в заголовках, Unbounded Light в метках, Geologica в тексте, тонкие линии, прямые углы, лайм точечно. */
+@font-face { font-family: "Druk Wide"; src: url(fonts/DrukTextWideCyr-Black.otf) format("opentype"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url(fonts/Unbounded-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geologica"; src: url(fonts/Geologica-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geologica"; src: url(fonts/Geologica-Regular.ttf) format("truetype"); font-weight: 400 700; font-display: swap; }
+:root {
+  --bg: #efefeb; --paper: #e8e8e3; --cream: #f6f6f2; --card: #f7f7f3; --card-solid: #fafaf7;
+  --line: rgba(10,10,10,0.12); --line-2: rgba(10,10,10,0.26);
+  --ink: #0a0a0a; --ink-2: #0a0a0a; --text: #0a0a0a;
+  --text-mid: rgba(10,10,10,0.66); --text-dim: rgba(10,10,10,0.46); --text-faint: rgba(10,10,10,0.26);
+  --gold: #b8f36b; --gold-deep: #6faa2c; --gold-rgb: 184,243,107;
+  --cool: #cfcfca; --cool-rgb: 207,207,202; --red: #ff4d2e; --red-rgb: 255,77,46;
+  --shadow: none;
+  --display: "Druk Wide", "Arial Black", sans-serif;
+  --sans: "Geologica", system-ui, sans-serif;
+}
+html, body { background: var(--bg) !important; }
+body { font-family: var(--sans) !important; font-weight: 300; color: var(--text); }
+b, strong { font-weight: 400; }
+body::before { background: none !important; }
+body::after { content: ""; position: fixed; inset: -50%; z-index: 300; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: tema-grain 1.2s steps(6) infinite; }
+@keyframes tema-grain { 0%{transform:translate(0,0)} 25%{transform:translate(-4%,3%)} 50%{transform:translate(3%,-5%)} 75%{transform:translate(-6%,-2%)} 100%{transform:translate(0,0)} }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+::selection { background: var(--gold); color: var(--ink); }
+
+/* заголовки как на странице 4.0 */
+h1, .hero-title { font-family: var(--display) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: .004em !important; line-height: .92 !important; }
+h2 { font-family: var(--display) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: .006em !important; line-height: .96 !important; }
+h4 { font-family: var(--sans) !important; font-weight: 400 !important; }
+.eyebrow, .cap, .fact-k, .nav-num, .sidebar-sub { font-family: "Unbounded", var(--sans) !important; font-weight: 300 !important; }
+.eyebrow { letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow::before { border-radius: 50% !important; box-shadow: 0 0 10px rgba(var(--gold-rgb),.9) !important; }
+
+/* карточки: без стекла, теней и скруглений, тонкая линия */
+.glass, .fact, .do li, .need, .you, .faq details, .pins figure, .frame, .bubble, .why, .step, .tip, .warn, .box {
+  border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.glass, .fact, .do li, .need, .you, .faq details, .pins figure, .frame { border: 1px solid var(--line) !important; background: var(--card-solid) !important; }
+.faq details[open] { border-color: var(--ink) !important; box-shadow: none !important; }
+.win, .term, .say, .shot, .site { border-radius: 0 !important; }
+.hl { border-radius: 0 !important; }
+.frame .box { border-radius: 0 !important; border-color: var(--ink) !important; box-shadow: 0 0 0 3px var(--gold) !important; }
+
+/* кнопки и метки: прямые, чёрные, лайм при наведении */
+.btn, .menu-btn, .topnav, .topnav-on, .need .tag, .tag, .copy, .track button, .opt { border-radius: 0 !important; }
+.btn { background: var(--ink) !important; color: #fff !important; transition: background .3s, color .3s; }
+.btn:hover { background: var(--gold) !important; color: var(--ink) !important; }
+.btn i, .copy i, .you .k, .do li::before { border-radius: 0 !important; }
+.need .tag { color: var(--ink) !important; }
+
+/* меню слева */
+.sidebar { background: var(--paper) !important; border-right: 1px solid var(--line) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nav-num { border-radius: 0 !important; }
+.nav-item.active .nav-num { color: var(--ink) !important; }
+.sidebar-progress-bar { background: var(--ink) !important; }
+.sidebar-brand { font-family: var(--display) !important; text-transform: uppercase; letter-spacing: .01em; }
+
+/* терминал и тёмное окно Claude остаются тёмными, акцент лайм */
+.term { background: #0a0a0a !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const { useState, useEffect, useRef } = React;
+const html = htm.bind(React.createElement);
+const REPO = "proagentsai/lend-maker";
+const HUB = "https://agents-ai-agent-system.vercel.app/";
+
+function Shot({ src, alt, narrow, cap }) {
+  return html`<div class="shot">
+    <div class=${"frame" + (narrow ? " narrow" : "")}><img src=${src} alt=${alt} loading="lazy" /></div>
+    ${cap && html`<div class="cap">${cap}</div>`}
+  </div>`;
+}
+
+const boxStyle = (b) => ({ left: b.x + "%", top: b.y + "%", width: b.w + "%", height: b.h + "%" });
+
+// Снимок, на котором обведено одно место: куда нажать.
+function Pic({ src, alt, box, narrow, cap }) {
+  return html`<div class="shot">
+    <div class=${"frame" + (narrow ? " narrow" : "")}><img src=${src} alt=${alt} loading="lazy" />${box && html`<div class="box" style=${boxStyle(box)}></div>`}</div>
+    ${cap && html`<div class="cap">${cap}</div>`}
+  </div>`;
+}
+
+// Сообщение агенту с печатью по буквам и кнопкой «Скопировать».
+function Say({ who = "Вы пишете агенту", text, cmd }) {
+  const [n, setN] = useState(0);
+  const [ok, setOk] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    setN(0);
+    let t, started = false;
+    const go = () => { started = true; t = setInterval(() => setN((x) => (x >= text.length ? (clearInterval(t), x) : x + 2)), 22); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) go(); }, { threshold: .4 });
+    ref.current && io.observe(ref.current);
+    return () => { clearInterval(t); io.disconnect(); };
+  }, [text]);
+  const copy = () => { navigator.clipboard && navigator.clipboard.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1500); }); };
+  return html`<div class="say" ref=${ref}>
+    <div class="who">${who}</div>
+    <div class=${"bubble" + (cmd ? " cmd" : "")}>${text.slice(0, n)}${n < text.length && html`<span class="caret"></span>`}</div>
+    <button class="copy" onClick=${copy}>${ok ? "Скопировано" : "Скопировать"}<i>${ok ? "✓" : "⧉"}</i></button>
+  </div>`;
+}
+
+// Примеры с Pinterest: чужие сайты, которые можно дать агенту образцом.
+const PINS = ["Аппликация", "Яркий товар", "Кофейня", "Часы", "Магазин", "Спорт"];
+const Pins = ({ n = 6, cap }) => html`<div class="shot">
+  <div class=${"pins" + (n === 3 ? " three" : "")}>${PINS.slice(0, n).map((t, k) => html`<figure key=${k}><img src=${"img/pin-" + (k + 1) + ".jpg"} alt=${"Образец с Pinterest: " + t} loading="lazy" /><figcaption>${t}</figcaption></figure>`)}</div>
+  ${cap && html`<div class="cap">${cap}</div>`}
+</div>`;
+
+const Tip = ({ t, children }) => html`<div class="tip"><b>${t || "Подсказка"}</b>${children}</div>`;
+const Warn = ({ t, children }) => html`<div class="warn"><b>${t || "Важно"}</b>${children}</div>`;
+const Why = ({ children }) => html`<div class="why"><b>Зачем</b>${children}</div>`;
+
+function Win({ tab, folder, name = "lend-maker", right, msgs }) {
+  return html`<div class=${"win" + (right ? " hl-right" : "")}>
+    <div class="top"><i></i><i></i><i></i>
+      <div class="tabs"><b>Chat</b><b class=${tab ? "hl" : ""}>Code</b></div>
+    </div>
+    <div class="body">
+      <div class="side"><span></span><span></span><span style=${{ width: "70%" }}></span><span></span></div>
+      <div class="chat">
+        ${(msgs || []).map((m, i) => html`<div key=${i} class=${"msg" + (m.a ? " a" : "")}>${m.t}</div>`)}
+        <div class="input"><span style=${{ color: "#7c7c88" }}>Напишите сообщение…</span><span class=${"folder" + (folder ? " hl" : "")}>📁 ${name}</span></div>
+      </div>
+      <div class="right"><div class="h">Агент делает сайт</div><div class="d"></div><div class="c"></div><div class="c"></div></div>
+    </div>
+  </div>`;
+}
+
+const STEPS = [
+  {
+    group: "Установка",
+    menu: "Что это и что будет в конце",
+    title: html`Что умеет агент`,
+    lead: "AI-сотрудник, который по ссылке на бизнес сам собирает ему сайт, приносящий деньги. Вы даёте ссылку, выбираете дизайн и получаете готовый сайт живой ссылкой.",
+    body: () => html`
+      <p>Сначала установка, она делается один раз. Потом первый сайт.</p>
+      <div class="grid2">
+        <${Shot} src="img/sayt-pc.jpg" alt="Готовый сайт на компьютере" cap="Сайт, собранный агентом: компьютер" />
+        <${Shot} src="img/sayt-tel.jpg" alt="Готовый сайт на телефоне" narrow cap="Тот же сайт на телефоне" />
+      </div>
+      <h4>Как он работает</h4>
+      <ul class="do">
+        <li>Разбирается, что это за бизнес и как сайт принесёт ему деньги<small>По ссылке на Google Карты, Instagram, сайт или онлайн-запись.</small></li>
+        <li>Даёт вам выбрать дизайн из библиотеки анимированных шаблонов<small>Три варианта под этот бизнес, вся библиотека или ваш образец.</small></li>
+        <li>Проходит 9 шагов: где бизнес теряет деньги, поиск в Google, оффер, блоки, тексты, квиз<small>Каждый шаг виден в панели справа: что было и что станет.</small></li>
+        <li>Собирает сайт под телефон и компьютер, сам проверяет каждую кнопку и выкладывает ссылкой</li>
+      </ul>
+      <${Tip} t="Сколько времени">Установка 20–40 минут, один раз. Один сайт около полутора часов, из них ваших действий минут на десять.<//>`,
+  },
+  {
+    menu: "Что понадобится",
+    title: html`Что понадобится`,
+    lead: "От вас три вещи. Всё остальное агент ставит и подключает сам.",
+    body: () => html`
+      <div class="grid2">
+        <div class="need"><div class="t">Компьютер<span class="tag">нужно</span></div><p>Mac с macOS 13 или новее, на чипе M или Intel, или Windows 10 и 11. С телефона агент не работает.</p></div>
+        <div class="need"><div class="t">Claude с подпиской<span class="tag">нужно</span></div><p>Pro хватает на пробу, для регулярной работы лучше Max: сайт съедает много лимита. Оплата на claude.ai.</p></div>
+        <div class="need"><div class="t">Приглашение на GitHub<span class="tag">нужно</span></div><p>Придёт вам письмом. Агент лежит в закрытом репозитории и скачивается только по приглашению.</p></div>
+        <div class="need"><div class="t">Higgsfield<span class="tag opt">по желанию</span></div><p>Делает фото и видео для первого экрана, платно, кредитами. Подключит агент, если скажете. Без него агент пишет готовые промпты для любого генератора.</p></div>
+      </div>`,
+  },
+  {
+    menu: "Claude и приглашение",
+    title: html`Два дела до старта`,
+    lead: "Поставить Claude и принять приглашение. Это единственное, что нужно сделать руками.",
+    body: () => html`
+      <ul class="do">
+        <li>Скачайте Claude: <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a><small>Приложение для компьютера, а не сайт в браузере: только в нём панель агента открывается справа от чата.</small></li>
+        <li>Войдите своим аккаунтом с подпиской Pro или Max</li>
+        <li>Примите приглашение на GitHub<small>В письме от GitHub кнопка «View invitation», потом «Accept invitation». Нет аккаунта GitHub: зарегистрируйтесь прямо из письма, это бесплатно.</small></li>
+      </ul>
+      <${Warn} t="Письма нет">Проверьте папку «Спам» и «Промоакции». Нет и там: напишите тем, у кого покупали курс.<//>`,
+  },
+  {
+    menu: "Позвать агента",
+    title: html`Позвать агента`,
+    lead: "Одна фраза в Claude, и агент сам скачает себя и всё поставит.",
+    body: () => html`
+      <ul class="do">
+        <li>В Claude сверху откройте вкладку Code<small>В Chat агент не работает: во вкладке Code Claude может ставить программы и работать с папками.</small></li>
+        <li>Кнопкой с папкой у поля ввода выберите «Документы»<small>Туда агент положит свою папку lend-maker.</small></li>
+        <li>Скопируйте фразу ниже, вставьте и отправьте</li>
+      </ul>
+      <${Win} tab folder name="Документы" msgs=${[{ t: "Установи мне агента Ленд-мейкер…" }, { t: "Ставлю. Сейчас попрошу пароль от компьютера…", a: true }]} />
+      <${Say} text=${"Установи мне агента Ленд-мейкер: https://github.com/" + REPO + " (доступ у меня есть). На Маке запусти в Терминале справа одну строку: bash -c \"$(curl -fsSL https://svettutest.github.io/lend-maker-gajd/start.sh)\" Она сама войдёт в GitHub, скачает агента сюда в папку lend-maker и поставит всё без Homebrew там, где он не работает. На Windows войди в мой GitHub, скачай агента сюда в папку lend-maker и запусти ustanovka.ps1 в Терминале. Где нужен мой пароль или вход, говори, что мне нажать."} />`,
+  },
+  {
+    menu: "Пароль и «подтвердить»",
+    title: html`Пароль и «подтвердить»`,
+    lead: "Пока агент ставит, от вас три простых действия. Он сам скажет, когда какое.",
+    body: () => html`
+      <ul class="do">
+        <li>«Allow» в Claude<small>Claude спрашивает, можно ли агенту запустить команду. Чтобы не спрашивал каждый раз, выберите «Always allow».</small></li>
+        <li>Пароль от компьютера<small>В Терминале справа появится «Password». Щёлкните в Терминал, напечатайте пароль, которым входите в компьютер, и нажмите Enter. Буквы при вводе не видны, так и должно быть. Обычно один раз, а на некоторых Маках не нужен вовсе.</small></li>
+        <li>Войти и подтвердить в браузере<small>Сам откроется браузер: GitHub, потом Vercel, он выкладывает сайты ссылкой. Войдите и нажмите «Authorize» или «Подтвердить». Для GitHub вставьте код, который покажет Терминал. Нет аккаунта Vercel: «Continue with GitHub», за минуту.</small></li>
+      </ul>
+      <h4>Где Терминал</h4>
+      <p>Агент запускает установку в Терминале справа от чата. Не видно его справа: нажмите значок <code>${">_"}</code> в правом верхнем углу окна Claude (на Mac то же делает ⌘J).</p>
+      <${Pic} src="img/terminal-znachok.jpg" alt="Значок Терминала справа вверху окна Claude" box=${{ x: 72.6, y: 1.4, w: 14.6, h: 26 }} />
+      <${Pic} src="img/terminal-otkryt.jpg" alt="Терминал открыт справа от чата" box=${{ x: 66.6, y: 0.6, w: 33, h: 98.8 }} cap="Терминал во время установки: агент ставит программы и пишет, что нажать. От вас здесь только пароль и Enter." />
+      <${Tip} t="Долго качает">Последней агент качает библиотеку роликов шаблонов, около 2,5 ГБ, 10–20 минут. Это один раз.<//>`,
+  },
+  {
+    menu: "Открыть агента",
+    title: html`Открыть агента`,
+    lead: "Агент напишет, что всё готово. Теперь откройте его собственную папку, здесь он и будет работать.",
+    body: () => html`
+      <ul class="do">
+        <li>Во вкладке Code начните новую сессию</li>
+        <li>Кнопкой с папкой выберите «Документы», в них <code>lend-maker</code></li>
+        <li>Поздоровайтесь с агентом</li>
+      </ul>
+      <${Win} tab folder msgs=${[{ t: "привет" }, { t: "Привет! Я Ленд-мейкер. Как к вам обращаться?", a: true }]} />
+      <p>Агент спросит, как к вам обращаться и нужна ли генерация фото и видео в Higgsfield. Скажете «да», он сам подключит его: снова откроется браузер, войдите и подтвердите. Что это и как работает, на следующем шаге. Больше установку он не повторит.</p>`,
+  },
+  {
+    menu: "Higgsfield: фото и видео",
+    title: html`Higgsfield`,
+    lead: "Higgsfield делает фото и видео нейросетями. С ним агент сам генерирует для сайта первый экран в движении. Подключать по желанию: без него агент пишет готовые промпты.",
+    body: () => html`
+      <h4>Как это работает</h4>
+      <ul class="do">
+        <li>Агент разбирает ролик выбранного шаблона и пишет промпт под ваш бизнес<small>Что в кадре, как едет камера, какие слои. Подробно на шаге «Видео».</small></li>
+        <li>Показывает промпт, цену в кредитах и ваш баланс<small>Генерация платная, кредиты покупаются на higgsfield.ai. Запускает агент только после вашего «го».</small></li>
+        <li>Генерирует и сам ставит готовое видео на сайт</li>
+      </ul>
+      <h4>Подключить к агенту</h4>
+      <ul class="do">
+        <li>Заведите аккаунт на <a href="https://higgsfield.ai" target="_blank" rel="noopener">higgsfield.ai</a> и пополните кредиты<small>Можно через Google. Тариф на ваш выбор.</small></li>
+        <li>Напишите агенту «подключи Higgsfield»<small>Или скажите «да», когда он спросит про генерацию в начале. Вход он запустит сам.</small></li>
+        <li>В браузере войдите тем же аккаунтом</li>
+      </ul>
+      <${Pic} src="img/hf-vhod.jpg" alt="Вход в Higgsfield" box=${{ x: 63.2, y: 31.8, w: 24.9, h: 6 }} />
+      <ul class="do" style=${{ counterReset: "d 3" }}>
+        <li>На следующей странице нажмите «Continue»<small>Так Higgsfield разрешает агенту генерировать с вашего аккаунта. Дальше агент напишет, что Higgsfield подключён.</small></li>
+      </ul>
+      <${Pic} narrow src="img/hf-continue.jpg" alt="Разрешить агенту доступ к Higgsfield" box=${{ x: 11.3, y: 80, w: 75.3, h: 6.9 }} />
+      <h4>По желанию: Higgsfield в любом чате Claude</h4>
+      <p>Агенту это не нужно, он работает через свою программу. Коннектор пригодится, если хотите генерировать фото и видео прямо в обычном чате Claude, без агента.</p>
+      <ul class="do">
+        <li>В Claude откройте «Настройки», раздел «Коннекторы» (Connectors)</li>
+        <li>Нажмите «Browse connectors», найдите Higgsfield и нажмите «Connect»<small>Нет в списке: «Add custom connector», название Higgsfield, адрес <code>https://mcp.higgsfield.ai</code></small></li>
+        <li>Войдите в Higgsfield и подтвердите доступ</li>
+        <li>В новом чате опишите, что нужно, своими словами<small>Claude сам напишет промпт для Higgsfield, скажет цену и запустит генерацию, когда согласитесь.</small></li>
+      </ul>
+      <${Tip} t="Кредиты общие">Агент и коннектор тратят кредиты одного вашего аккаунта Higgsfield. Баланс видно на higgsfield.ai.<//>`,
+  },
+  {
+    group: "Первый сайт",
+    menu: "Первый сайт: что написать",
+    title: html`Что написать`,
+    lead: "Одно сообщение: чей сайт и ссылки на бизнес. Чем больше ссылок, тем точнее агент поймёт бизнес.",
+    body: () => html`
+      <${Say} text=${"Сделай сайт для салона красоты DVI beauty space, Киев, Подол.\nСсылки: https://maps.app.goo.gl/… https://instagram.com/…"} />
+      <h4>Какие ссылки давать</h4>
+      <ul class="do">
+        <li>Google Карты<small>Лучше всего: отзывы, фото, часы, адрес.</small></li>
+        <li>Instagram<small>Фото работ, ролики, как бизнес говорит с клиентами.</small></li>
+        <li>Их сайт или онлайн-запись, если есть<small>Услуги, цены, мастера, свободные окна.</small></li>
+      </ul>
+      <${Tip}>Знаете что-то, чего нет в интернете (акция, новый мастер, главная услуга), допишите в том же сообщении своими словами.<//>`,
+  },
+  {
+    menu: "Панель справа",
+    title: html`Панель справа`,
+    lead: "Сразу после вашего сообщения агент открывает свою панель справа от чата. Пока панель не открыта, он работу не начинает.",
+    body: () => html`
+      <${Win} right msgs=${[{ t: "Сделай сайт для DVI beauty space…" }, { t: "Открываю панель справа…", a: true }]} />
+      <p>В чате видно каждое действие агента. В панели крупно то, что он сделал и где нужен ваш выбор.</p>
+      <h4>Где нужны вы</h4>
+      <p>Почти всё время агент работает сам: разбирает бизнес, пишет тексты, собирает и проверяет сайт. Ваших действий четыре, в панели и в чате он сам скажет, когда.</p>
+      <div class="grid4">
+        <div class="you"><span class="k">01</span><strong>Выбрать дизайн</strong><span>Нажать на шаблон в панели и «Собрать на этом».</span></div>
+        <div class="you"><span class="k">02</span><strong>«Го» на видео</strong><span>Агент покажет, что сгенерирует и сколько это стоит.</span></div>
+        <div class="you"><span class="k">03</span><strong>Правки</strong><span>Что не нравится, написать в чат своими словами.</span></div>
+        <div class="you"><span class="k">04</span><strong>«Выложи»</strong><span>Когда всё нравится. Агент даст ссылку на сайт.</span></div>
+      </div>
+      <${Shot} narrow src="img/panel-shag.jpg" alt="Панель агента: шаг" />
+      <${Warn} t="Панель не открылась">Напишите агенту «открой панель». Если Claude спросит, можно ли открыть страницу 127.0.0.1, нажмите «Разрешить»: это ваш компьютер, страница никуда не уходит.<//>`,
+  },
+  {
+    menu: "Выбор дизайна",
+    title: html`Выбор дизайна`,
+    lead: "Первым делом агент показывает в панели справа, на чём собрать сайт. Выберите один из трёх путей.",
+    body: () => html`
+      <div class="path"><div class="big">A</div><div><strong>Подобрал агент</strong><p>Три шаблона под ваш бизнес, в движении. Нажмите на тот, что нравится.</p></div></div>
+      <${Pic} src="img/vybor-tri.jpg" alt="Три шаблона, подобранные под бизнес" box=${{ x: 2, y: 25, w: 97, h: 72 }} />
+      <div class="path"><div class="big">B</div><div><strong>Вся библиотека</strong><p>Ни один из трёх не нравится: нажмите «Вся библиотека» вверху панели.</p></div></div>
+      <${Pic} src="img/vybor-knopka.jpg" alt="Кнопка «Вся библиотека»" box=${{ x: 67, y: 25, w: 26.5, h: 57 }} />
+      <p>Откроются все шаблоны, их больше 700. Ищите словом, например «клиника», «тёмный», «видео», или кнопками под поиском, и нажмите на понравившийся.</p>
+      <${Pic} src="img/vybor-vsya.jpg" alt="Вся библиотека: поиск и фильтры" box=${{ x: 3, y: 16.8, w: 94, h: 48.5 }} />
+      <h4>Нажали на шаблон</h4>
+      <p>Он откроется крупно, в движении. Хотите что-то поменять, напишите в поле над кнопкой. Нравится: «Собрать на этом».</p>
+      <${Pic} narrow src="img/vybor-shablon.jpg" alt="Открытый шаблон и кнопка «Собрать на этом»" box=${{ x: 3.2, y: 80, w: 93.6, h: 8 }} />
+      <${Tip} t="Шаблон про другое">В шаблоне девушка с кольцами, а у вас стоматология? Агент перенесёт движение и эффект на ваш бизнес: тот же наезд камеры, только про ваше. Подробно на шаге «Видео».<//>
+      <div class="path"><div class="big">C</div><div><strong>Свой образец</strong><p>Видели где-то сайт, который нравится: на Pinterest, у конкурента, у любимого бренда. Вставьте в чат ссылку или перетащите картинку, агент соберёт в этом стиле. Где искать, на следующем шаге.</p></div></div>
+      <${Pins} n=${3} />`,
+  },
+  {
+    menu: "Свой образец и Pinterest",
+    title: html`Свой образец`,
+    lead: "Видели сайт, который нравится? Дайте агенту ссылку или картинку, и он соберёт в этом стиле.",
+    body: () => html`
+      <${Pins} n=${6} cap="Такие картинки находятся на Pinterest по запросу «landing page design»: любая из них подойдёт агенту как образец" />
+      <h4>Pinterest: где искать</h4>
+      <ul class="do">
+        <li>На <a href="https://pinterest.com" target="_blank" rel="noopener">pinterest.com</a> ищите по-английски, так находок больше<small>«landing page design», «website hero animation», «beauty salon website», «dental clinic website», «dark website ui», «luxury website design».</small></li>
+        <li>Ссылку на пин или саму картинку дайте агенту и напишите, что именно нравится</li>
+      </ul>
+      <${Say} text=${"Хочу дизайн как здесь: https://pin.it/…\nНравится тёмный фон, крупный заголовок и как фото выезжают при прокрутке."} />
+      <${Tip} t="Не только Pinterest">Подойдёт ссылка на любой сайт: конкурент, бренд, который нравится, или сайты с наградами (awwwards.com). Чем точнее скажете, что нравится, цвет, шрифт, движение, тем ближе будет результат.<//>`,
+  },
+  {
+    menu: "Видео и генерация",
+    title: html`Видео`,
+    lead: "Вау шаблона держится на движении. Агент разбирает ролик шаблона и делает такой же про ваш бизнес.",
+    body: () => html`
+      <ul class="do">
+        <li>Агент разбирает ролик шаблона по кадрам<small>Что в кадре, как едет камера, к чему привязан эффект, есть ли слои: человек отдельно, фон отдельно.</small></li>
+        <li>Переносит это на ваш бизнес<small>Движение и эффект остаются, в кадре ваше. Не переносится честно, предложит другую сцену того же уровня. Статичной картинки вместо видео не будет.</small></li>
+        <li>Сам пишет готовые промпты и показывает их вам<small>Промпт на каждый слой, сколько кредитов уйдёт и сколько у вас на балансе Higgsfield.</small></li>
+        <li>Нравится: ответьте «го», агент запустит генерацию и поставит видео на сайт<small>Копировать и писать промпты самим не нужно. Хотите иначе, скажите своими словами, что поменять: «камера медленнее», «в кадре мастер, а не клиентка». Агент перепишет промпт и покажет снова.</small></li>
+        <li>Нет Higgsfield: отдаёт промпты вам<small>Вставьте их в любой генератор фото и видео и положите готовый файл, куда скажет агент.</small></li>
+      </ul>
+      <${Win} msgs=${[{ t: "Промпты для первого экрана готовы: руки мастера крупно, камера медленно наезжает, 5 секунд. Ниже цена в кредитах и ваш баланс. Запускаем?", a: true }, { t: "го" }]} />
+      <${Why}>Свои фото бизнеса часто тёмные и телефонные. Видео по их фото как образцу даёт первый экран, от которого не уходят.<//>`,
+  },
+  {
+    menu: "Правки своими словами",
+    title: html`Правки`,
+    lead: "Всё, что хочется поменять, пишите в чат обычными словами, в любой момент. Агент делает и пишет «Учёл».",
+    body: () => html`
+      <${Win} msgs=${[{ t: "Заголовок первого экрана короче, а цены сделай вкладками" }, { t: "Учёл: заголовок в одну строку, цены по вкладкам. Обновил справа.", a: true }, { t: "Убери блок с командой, вместо него отзывы с фото" }]} />
+      <${Tip}>Одна правка в одном сообщении работает точнее, чем десять сразу. Не знаете, как сказать, покажите: скриншот или ссылка на сайт, где сделано, как вы хотите.<//>`,
+  },
+  {
+    menu: "Готовый сайт и ссылка",
+    title: html`Сайт готов`,
+    lead: "Перед показом агент сам проходит сайт как посетитель с телефона и компьютера и чинит то, что нашёл. Потом показывает вам.",
+    body: () => html`
+      <${Shot} narrow src="img/panel-gotov.jpg" alt="Готовый сайт в панели" />
+      <ul class="do">
+        <li>Посмотрите сайт, напишите правки в чат</li>
+        <li>Всё нравится: напишите «выложи»<small>Агент выложит сайт на Vercel и даст ссылку, которая открывается у всех.</small></li>
+      </ul>
+      <${Why}>Сайт ваш. Его можно отдать клиенту, продать, выложить на свой домен, менять как угодно.<//>`,
+  },
+  {
+    group: "Помощь",
+    menu: "Если что-то пошло не так",
+    title: html`Если не так`,
+    lead: "Самое частое и что делать.",
+    body: () => html`<div class="faq">
+      <details><summary>Панель справа не открылась</summary><p>Напишите агенту «открой панель». Разрешите Claude открыть страницу 127.0.0.1. Работаете не в приложении Claude, а в терминале: откройте ссылку из чата в браузере рядом.</p></details>
+      <details><summary>Агент долго ничего не пишет</summary><p>В панели видно, что он делает прямо сейчас. Весь сайт около полутора часов, одна сборка 15–20 минут. Если больше 10 минут в панели ничего не меняется, спросите агента в чате, что происходит.</p></details>
+      <details><summary>Закончился лимит Claude</summary><p>Claude покажет, когда лимит обновится. Потом напишите «продолжай», агент продолжит с того же места: всё сохранено в папке.</p></details>
+      <details><summary>Нет денег на Higgsfield</summary><p>Ничего страшного: агент соберёт сайт на фото бизнеса или ролике шаблона и даст промпты, чтобы сгенерировать видео потом.</p></details>
+      <details><summary>Где лежат мои сайты</summary><p>В папке агента: <code>output</code>. Данные клиентов в <code>briefs</code>. Это всё только у вас на компьютере.</p></details>
+      <details><summary>Установка остановилась</summary><p>Напишите агенту «продолжай установку». Он сам посмотрит, что уже стоит, и доставит остальное.</p></details>
+      <details><summary>У меня Windows</summary><p>Шаги те же, агент сам ставит всё под Windows. Если Windows спросит «Разрешить этому приложению вносить изменения?», нажмите «Да».</p></details>
+      <details><summary>Можно звать агента из другой сессии?</summary><p>Да. После установки агент подключён ко всему Claude: в любой новой сессии напишите «Ленд-мейкер, сделай сайт для…» и ссылки.</p></details>
+      <details><summary>Вышла новая версия агента</summary><p>Напишите агенту «обнови агента». Он сам скачает свежую, ваши сайты и брифы останутся.</p></details>
+    </div>`,
+  },
+  {
+    menu: "Правила: что можно",
+    title: html`Правила`,
+    lead: "Пользуйтесь сколько угодно. Сайты ваши. Сам агент не передавайте.",
+    body: () => html`
+      <div class="grid2">
+        <div class="need"><div class="t">Можно<span class="tag">да</span></div><p>Делать сайты себе и клиентам, сколько угодно. Менять правила агента, промпты и скрипты под себя. Продавать и выкладывать сайты, которые вы собрали: они ваши.</p></div>
+        <div class="need"><div class="t">Нельзя<span class="tag opt">нет</span></div><p>Продавать, дарить или передавать самого агента и его части, даже изменённые. Выкладывать его в открытый доступ, давать доступ к репозиторию другим. Делать на его основе свой агент или курс на продажу.</p></div>
+      </div>
+      <${Warn}>Нарушение: доступ отключается без возврата денег. Полный текст в файле LICENSE.md в папке агента.<//>`,
+  },
+];
+
+function App() {
+  const read = () => Math.min(STEPS.length - 1, Math.max(0, parseInt(location.hash.slice(1) || "1", 10) - 1 || 0));
+  const [i, setI] = useState(read);
+  const [seen, setSeen] = useState(() => new Set([read()]));
+  useEffect(() => {
+    const on = () => setI(read());
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  useEffect(() => {
+    setSeen((s) => new Set([...s, i]));
+    if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1));
+    scrollTo({ top: 0, behavior: "smooth" });
+  }, [i]);
+  useEffect(() => {
+    const k = (e) => {
+      if (e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") setI((x) => Math.min(STEPS.length - 1, x + 1));
+      if (e.key === "ArrowLeft") setI((x) => Math.max(0, x - 1));
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, []);
+  const s = STEPS[i];
+  const [menu, setMenu] = useState(false);
+  const go = (n) => { setI(n); setMenu(false); };
+  const num = (n) => String(n + 1).padStart(2, "0");
+  const grp = (n) => { for (let k = n; k >= 0; k--) if (STEPS[k].group) return STEPS[k].group; };
+  return html`<div class="layout">
+    <button class="menu-btn" onClick=${() => setMenu(true)}><span></span>Шаги <b>${num(i)}/${STEPS.length}</b></button>
+    <div class=${"sidebar-overlay" + (menu ? " open" : "")} onClick=${() => setMenu(false)}></div>
+    <aside class=${"sidebar" + (menu ? " open" : "")}>
+      <div class="sidebar-brand">
+        <a class="topnav" href=${HUB}><span class="topnav-on">AI Agent System</span><span class="topnav-beam"></span><span class="topnav-off">Агент 01</span></a>
+        <div class="sidebar-sub">Гайд · Ленд-мейкер</div>
+        <div class="sidebar-progress"><div class="sidebar-progress-bar" style=${{ width: (seen.size / STEPS.length) * 100 + "%" }}></div></div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-back" href=${HUB + "agent-01.html"}>‹ <span>Страница агента</span></a>
+        ${STEPS.map((x, n) => html`<${React.Fragment} key=${n}>
+          ${x.group && html`<div class="nav-group">${x.group}</div>`}
+          <button class=${"nav-item" + (n === i ? " active" : "") + (seen.has(n) ? " seen" : "")} onClick=${() => go(n)}><span class="nav-num">${num(n)}</span><span>${x.menu}</span></button>
+        <//>`)}
+      </nav>
+      <div class="sidebar-foot">© 2026 · Система AI-агентов</div>
+    </aside>
+    <main class="main"><div class="wrap">
+      ${i === 0 && html`<header class="hero">
+        <div class="eyebrow">Агент 01 · AI-сайты · Гайд</div>
+        <h1 class="hero-title">Ленд-мейкер<span class="hero-sub"><span class="hl">с нуля</span> до первого сайта</span></h1>
+        <p class="hero-lead">Для тех, кто первый раз видит Claude: как позвать агента, куда нажимать и что ему писать. Всё ставит он сам.</p>
+        <div class="hero-facts">
+          <div class="fact"><div class="fact-k">Где работает</div><div class="fact-v">В приложении Claude на компьютере, вкладка Code</div></div>
+          <div class="fact"><div class="fact-k">Установка</div><div class="fact-v">20–40 минут, один раз. Ставит агент</div></div>
+          <div class="fact"><div class="fact-k">От вас</div><div class="fact-v">Пароль от компьютера и «подтвердить» в браузере</div></div>
+        </div>
+      </header>`}
+      <div class="glass bar">
+        <button class="arrow" disabled=${i === 0} onClick=${() => go(i - 1)} aria-label="Назад">←</button>
+        <div class="track">${STEPS.map((x, n) => html`<button key=${n} aria-label=${x.menu} class=${(n <= i || seen.has(n) ? "seen " : "") + (n === i ? "on" : "")} onClick=${() => go(n)}></button>`)}</div>
+        <button class="arrow" disabled=${i === STEPS.length - 1} onClick=${() => go(i + 1)} aria-label="Дальше">→</button>
+        <div class="count"><b>${num(i)}</b> / ${STEPS.length}</div>
+      </div>
+      <article class="glass step" key=${i}>
+        <div class="eyebrow">Шаг ${num(i)} · ${grp(i)}</div>
+        <h2>${s.title}</h2>
+        <p class="lead">${s.lead}</p>
+        ${s.body()}
+        <div class="nav">
+          ${i > 0 && html`<button class="btn btn-ghost" onClick=${() => go(i - 1)}>← Назад</button>`}
+          ${i < STEPS.length - 1 && html`<button class="btn" onClick=${() => go(i + 1)}>Дальше: ${STEPS[i + 1].menu}<i>→</i></button>`}
+        </div>
+      </article>
+      <footer class="foot"><span>Агент 01 из 7 · AI-сайты</span><span>Гайд по установке и первому сайту</span></footer>
+    </div></main>
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
+</body>
+</html>
